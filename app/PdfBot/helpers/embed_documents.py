@@ -4,10 +4,12 @@ from langchain_community.vectorstores import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 import os
 
+from ..constants.paths import DOCUMENTS_DEFAULT_DIRECTORY, CHROMA_DB_DEFAULT_DIRECTORY
+
 
 def embed_documents(
-    root_dir="documents",
-    persist_directory="databases/chroma_db"
+    root_dir=DOCUMENTS_DEFAULT_DIRECTORY,
+    persist_directory=CHROMA_DB_DEFAULT_DIRECTORY
 ):
     """
         Loads all PDF files from a directory (recursively), splits their text into chunks,
