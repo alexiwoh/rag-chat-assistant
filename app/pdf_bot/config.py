@@ -43,7 +43,6 @@ class Settings:
     )
     ollama_temperature: float = field(default_factory=lambda: _env_float("OLLAMA_TEMPERATURE", 0.0))
     ollama_num_ctx: int = field(default_factory=lambda: _env_int("OLLAMA_NUM_CTX", 4096))
-    ollama_num_batch: int = field(default_factory=lambda: _env_int("OLLAMA_NUM_BATCH", 32))
     ollama_num_thread: int = field(default_factory=lambda: _env_int("OLLAMA_NUM_THREAD", 6))
 
     # Embeddings & Chunking
@@ -54,7 +53,7 @@ class Settings:
     chunk_overlap: int = field(default_factory=lambda: _env_int("CHUNK_OVERLAP", 256))
 
     # Retrieval
-    top_k_retrieval: int = field(default_factory=lambda: _env_int("TOP_K_RETRIEVAL", 6))
+    top_k_retrieval: int = field(default_factory=lambda: _env_int("TOP_K_RETRIEVAL", 3))
     max_sources_display: int = field(default_factory=lambda: _env_int("MAX_SOURCES_DISPLAY", 3))
     hybrid_bm25_weight: float = field(default_factory=lambda: _env_float("HYBRID_BM25_WEIGHT", 0.5))
     hybrid_vector_weight: float = field(default_factory=lambda: _env_float("HYBRID_VECTOR_WEIGHT", 0.5))

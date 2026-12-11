@@ -54,10 +54,10 @@ class BM25DocumentRetriever(BaseRetriever):
 
     documents: List[Document]
     bm25: BM25Okapi
-    k: int = 6
+    k: int = 3
 
     @classmethod
-    def from_documents(cls, documents: List[Document], k: int = 6) -> "BM25DocumentRetriever":
+    def from_documents(cls, documents: List[Document], k: int = 3) -> "BM25DocumentRetriever":
         if not documents:
             raise ValueError("Cannot build BM25DocumentRetriever from an empty document list.")
         tokenized_corpus = [_tokenize(doc.page_content) for doc in documents]
@@ -91,7 +91,7 @@ class HybridRetriever(BaseRetriever):
 
     retrievers: List[BaseRetriever]
     weights: List[float] = Field(default_factory=lambda: [0.5, 0.5])
-    top_k: int = 6
+    top_k: int = 3
     rrf_k: int = 60
 
     def _get_relevant_documents(

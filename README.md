@@ -127,7 +127,7 @@ All runtime settings can be customized via environment variables (see [`.env.exa
 | `OLLAMA_NUM_CTX` | `4096` | Context window size in tokens |
 | `EMBEDDING_MODEL_NAME` | `all-MiniLM-L6-v2` | Sentence-Transformers embedding model |
 | `CHUNK_SIZE` / `CHUNK_OVERLAP` | `1024` / `256` | Recursive character chunking window |
-| `TOP_K_RETRIEVAL` | `6` | Chunks retrieved per query |
+| `TOP_K_RETRIEVAL` | `3` | Chunks retrieved per query |
 | `HYBRID_BM25_WEIGHT` / `HYBRID_VECTOR_WEIGHT` | `0.5` / `0.5` | RRF weights for sparse vs. dense retrievers |
 | `CACHE_MAXSIZE` | `100` | Maximum cached QA pairs in memory |
 
@@ -190,6 +190,7 @@ Baseline retrieval results on the bundled sample corpus:
 | Retriever | Queries | Recall@1 | Recall@3 | MRR | Median Latency |
 |---|---:|---:|---:|---:|---:|
 | BM25 (Sparse) | 9 | 100% | 100% | 1.000 | 0.23 ms |
+| Hybrid RRF (BM25 + Dense) | 9 | 100% | 100% | 1.000 | 17.49 ms |
 
 ---
 
