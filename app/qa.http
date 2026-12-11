@@ -1,35 +1,47 @@
-# Test GET to chat (renders HTML)
+# Health check
+GET http://127.0.0.1:8000/health
+Accept: application/json
+
+###
+
+# Render HTML chat UI
 GET http://127.0.0.1:8000/
 Accept: text/html
 
 ###
 
-# Test POST to chat (valid form query)
-POST http://localhost:8000/
+# JSON REST API chat query
+POST http://127.0.0.1:8000/api/chat
+Content-Type: application/json
+
+{
+  "query": "How does Reciprocal Rank Fusion combine BM25 and dense retrieval?"
+}
+
+###
+
+# Repeat identical query to verify LRU cache hit
+POST http://127.0.0.1:8000/api/chat
+Content-Type: application/json
+
+{
+  "query": "How does Reciprocal Rank Fusion combine BM25 and dense retrieval?"
+}
+
+###
+
+# Form POST to chat UI with JSON debug output
+POST http://127.0.0.1:8000/?json=true
 Content-Type: application/x-www-form-urlencoded
 
-query=What are the positive impacts of AI?
+query=What port does Ollama listen on by default?
 
 ###
 
-# Test POST with empty query
-POST http://localhost:8000/
-Content-Type: application/x-www-form-urlencoded
+# Empty query validation error (400)
+POST http://127.0.0.1:8000/api/chat
+Content-Type: application/json
 
-query=
-
-###
-
-# Test POST with same query to check caching
-POST http://localhost:8000/
-Content-Type: application/x-www-form-urlencoded
-
-query=What are the positive impacts of AI?
-
-###
-
-# Test invalid route (404)
-GET http://localhost:8000/does-not-exist
-Accept: application/json
-
-###
+{
+  "query": "   "
+}

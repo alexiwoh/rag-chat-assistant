@@ -1,0 +1,98 @@
+[
+  {
+    "id": "rag-01",
+    "query": "What are the two phases of a standard RAG pipeline?",
+    "expected_source": "rag_architecture_guide.pdf",
+    "expected_page": 1,
+    "expected_keywords": ["offline", "ingestion", "online", "query"],
+    "in_domain": true
+  },
+  {
+    "id": "rag-02",
+    "query": "Why do ground-truth citations help reduce hallucinations?",
+    "expected_source": "rag_architecture_guide.pdf",
+    "expected_page": 1,
+    "expected_keywords": ["verify", "titles", "page"],
+    "in_domain": true
+  },
+  {
+    "id": "rag-03",
+    "query": "What chunk size and chunk overlap are recommended for recursive character splitting?",
+    "expected_source": "rag_architecture_guide.pdf",
+    "expected_page": 2,
+    "expected_keywords": ["1024", "256"],
+    "in_domain": true
+  },
+  {
+    "id": "rag-04",
+    "query": "How does Reciprocal Rank Fusion combine BM25 and dense vector retrieval?",
+    "expected_source": "rag_architecture_guide.pdf",
+    "expected_page": 2,
+    "expected_keywords": ["rrf", "60", "rank"],
+    "in_domain": true
+  },
+  {
+    "id": "rag-05",
+    "query": "What metrics are used to evaluate retrieval quality in RAG?",
+    "expected_source": "rag_architecture_guide.pdf",
+    "expected_page": 3,
+    "expected_keywords": ["recall", "mrr"],
+    "in_domain": true
+  },
+  {
+    "id": "rag-06",
+    "query": "How does an LRU cache improve repeated query latency?",
+    "expected_source": "rag_architecture_guide.pdf",
+    "expected_page": 3,
+    "expected_keywords": ["lru", "milliseconds"],
+    "in_domain": true
+  },
+  {
+    "id": "llm-01",
+    "query": "What port does Ollama listen on by default?",
+    "expected_source": "local_llm_deployment.pdf",
+    "expected_page": 1,
+    "expected_keywords": ["11434"],
+    "in_domain": true
+  },
+  {
+    "id": "llm-02",
+    "query": "What Ollama parameters control determinism and context window size?",
+    "expected_source": "local_llm_deployment.pdf",
+    "expected_page": 1,
+    "expected_keywords": ["temperature", "num_ctx", "4096"],
+    "in_domain": true
+  },
+  {
+    "id": "llm-03",
+    "query": "How does a Docker container reach an Ollama server running on a Linux host?",
+    "expected_source": "local_llm_deployment.pdf",
+    "expected_page": 2,
+    "expected_keywords": ["host.docker.internal", "host-gateway"],
+    "in_domain": true
+  },
+  {
+    "id": "ood-01",
+    "query": "Where is Wakanda located?",
+    "expected_source": null,
+    "expected_page": null,
+    "expected_keywords": [],
+    "in_domain": false
+  },
+  {
+    "id": "ood-02",
+    "query": "What is the boiling point of liquid mercury in Kelvin?",
+    "expected_source": null,
+    "expected_page": null,
+    "expected_keywords": [],
+    "in_domain": false
+  },
+  {
+    "id": "ood-03",
+    "query": "Who won the 1998 FIFA World Cup?",
+    "expected_source": null,
+    "expected_page": null,
+    "expected_keywords": [],
+    "in_domain": false
+  }
+]

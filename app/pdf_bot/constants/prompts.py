@@ -1,7 +1,11 @@
-from langchain.prompts import PromptTemplate
+"""Prompt templates for grounded PDF question answering."""
 
-PROMPT_TEMPLATE_PDF_QA = PromptTemplate.from_template("""
-You are a helpful assistant answering questions about documents provided in the context below.
+from langchain_core.prompts import PromptTemplate
+
+REFUSAL_MESSAGE = "I don't know based on the given information."
+
+PROMPT_TEMPLATE_PDF_QA = PromptTemplate.from_template(
+    """You are a helpful assistant answering questions about documents provided in the context below.
 
 Please follow these rules strictly:
 
@@ -40,5 +44,5 @@ Context:
 Now, based ONLY on the context above, answer the following question as clearly and concisely as possible.
 
 Q: {question}
-A:
-""")
+A:"""
+)

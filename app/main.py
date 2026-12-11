@@ -1,17 +1,12 @@
-from fastapi import Request, Form
-from fastapi.responses import HTMLResponse
-from PdfBot.helpers.chat import process_chat_request, render_chat_response
-from PdfBot.core import initialize_components
+"""ASGI entrypoint for the RAG Chat Assistant."""
 
+import logging
 
-app, qa_chain = initialize_components()
+from pdf_bot.core import create_app
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+)
 
-@app.get("/", response_class=HTMLResponse)
-def serve_chat(request: Request):
-    return render_chat_response(request)
-
-
-@app.post("/", response_class=HTMLResponse)
-async def handle_chat(request: Request, query: str = Form(...)):
-    return await process_chat_request(query, qa_chain, request)
+app = create_app()

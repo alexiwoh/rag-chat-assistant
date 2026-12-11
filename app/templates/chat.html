@@ -2,30 +2,50 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>LangChain Chat</title>
-    <link rel="stylesheet" href="../static/styles.css">
-    <style>
-        html {
-            scroll-behavior: smooth;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Chat Assistant</title>
+    <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
 <div class="chat-container">
-    <h1>🧠 LangChain RAG Chat Agent</h1>
+    <header class="chat-header">
+        <div class="header-title">
+            <h1>RAG Chat Assistant</h1>
+            <p class="subtitle">Local Hybrid Search (ChromaDB + BM25 RRF) &middot; Ollama</p>
+        </div>
+        {% if chat_history %}
+        <form method="post" action="/clear" class="clear-form">
+            <button type="submit" class="clear-btn">Clear Chat</button>
+        </form>
+        {% endif %}
+    </header>
 
     {% if error %}
-        <div class="error-message">{{ error }}</div>
+        <div class="error-message" role="alert">{{ error }}</div>
     {% endif %}
 
     <div class="chat-box" id="chat-box">
+        {% if not chat_history %}
+            <div class="empty-state">
+                <p>Ask a question about the PDF documents in <code>app/documents/</code>.</p>
+                <p class="hint">Try: <em>"How does Reciprocal Rank Fusion combine BM25 and dense retrieval?"</em></p>
+            </div>
+        {% endif %}
+
         {% for exchange in chat_history %}
             <div class="chat-bubble user">
-                <strong>You:</strong> {{ exchange.user }}
+                <div class="bubble-label">You</div>
+                <div class="bubble-text">{{ exchange.user }}</div>
             </div>
 
             <div class="chat-bubble agent">
-                {{ exchange.agent }}
+                <div class="bubble-header">
+                    <span class="bubble-label">Assistant</span>
+                    {% if exchange.cached %}
+                        <span class="badge-cached">cached</span>
+                    {% endif %}
+                </div>
+                <div class="bubble-text">{{ exchange.agent }}</div>
 
                 {% if exchange.sources %}
                     <div class="sources">
@@ -41,9 +61,9 @@
         {% endfor %}
     </div>
 
-    <form method="post" class="chat-form">
-        <input type="text" name="query" placeholder="Ask something..." required autofocus/>
-        <button type="submit">Send</button>
+    <form method="post" action="/" class="chat-form" id="chat-form">
+        <input type="text" name="query" placeholder="Ask a question about your documents..." required autofocus />
+        <button type="submit" id="send-btn">Send</button>
     </form>
 </div>
 
@@ -57,6 +77,15 @@
         const input = document.querySelector('input[name="query"]');
         if (input) {
             input.focus();
+        }
+
+        const form = document.getElementById("chat-form");
+        const btn = document.getElementById("send-btn");
+        if (form && btn) {
+            form.addEventListener("submit", function () {
+                btn.disabled = true;
+                btn.textContent = "Thinking...";
+            });
         }
     });
 </script>
