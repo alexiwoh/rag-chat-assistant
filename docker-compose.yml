@@ -1,9 +1,13 @@
-
 services:
   app:
     build: ./app
     ports:
       - "8000:8000"
+    environment:
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-mistral}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
-      - ./app:/app
-    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+      - ./app/documents:/app/documents:ro
+      - ./app/databases:/app/databases

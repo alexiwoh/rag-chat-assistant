@@ -1,99 +1,78 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-set -e
-
-# Check if Docker is installed
-if ! command -v docker &> /dev/null; then
-    echo "❌ Docker is not installed."
-    echo "👉 Please install Docker: https://www.docker.com/products/docker-desktop"
+# Support both Docker Compose v2 (`docker compose`) and legacy v1 (`docker-compose`)
+if docker compose version >/dev/null 2>&1; then
+    COMPOSE_CMD=(docker compose)
+elif command -v docker-compose >/dev/null 2>&1; then
+    COMPOSE_CMD=(docker-compose)
+else
+    echo "❌ Docker Compose is not installed."
+    echo "👉 Please install Docker Desktop or the Docker Compose plugin: https://docs.docker.com/compose/install/"
     exit 1
 fi
 
-# Check if Docker daemon is running
-if ! docker info > /dev/null 2>&1; then
+if ! docker info >/dev/null 2>&1; then
     echo "❌ Docker daemon is not running."
-    echo "👉 Please start Docker Desktop before continuing."
+    echo "👉 Please start Docker before continuing."
     exit 1
 fi
 
-# Make sure stop-app is executable and stop old docker containers
-chmod +x ./stop-app 2>/dev/null && ./stop-app 2>/dev/null
-
-# Detect the OS
-OS_TYPE="$(uname -s)"
-
-# Check if Ollama is installed
-if ! command -v ollama &> /dev/null; then
-    echo "⚠️ Ollama is not installed."
-
-    if [[ "$OS_TYPE" == "Darwin" ]]; then
-        echo "👉 Please install Ollama from https://ollama.com/download (drag the app to /Applications)"
-        exit 1
-    elif [[ "$OS_TYPE" == "Linux" ]]; then
-        echo "🔧 Installing Ollama for Linux..."
-        curl -fsSL https://ollama.com/install.sh | sh
-    elif [[ "$OS_TYPE" == "MINGW"* || "$OS_TYPE" == "MSYS"* || "$OS_TYPE" == "CYGWIN"* ]]; then
-        echo "👉 Please install Ollama from https://ollama.com/download (run the .exe installer)"
-        exit 1
-    else
-        echo "❌ Unsupported OS: $OS_TYPE"
-        exit 1
-    fi
+if ! command -v ollama >/dev/null 2>&1; then
+    echo "❌ Ollama is not installed."
+    echo "👉 Please install Ollama from https://ollama.com/download and re-run ./start-app."
+    exit 1
 fi
 
-# Start Ollama server if not running
-if ! pgrep -f "ollama serve" > /dev/null; then
-    echo "🧠 Starting Ollama server..."
+MODEL="${OLLAMA_MODEL:-mistral}"
+PID_FILE=".ollama.pid"
+
+# Start Ollama server if not already reachable on localhost:11434
+if ! curl -sf http://localhost:11434/api/tags >/dev/null 2>&1; then
+    echo "🧠 Starting local Ollama server..."
     nohup ollama serve > ollama.log 2>&1 &
     OLLAMA_PID=$!
+    echo "$OLLAMA_PID" > "$PID_FILE"
 
-    # Wait until Ollama API is reachable
     echo "⏳ Waiting for Ollama at http://localhost:11434..."
-    until curl -s http://localhost:11434 > /dev/null; do
-        sleep 1
-        if ! ps -p $OLLAMA_PID > /dev/null; then
+    for _ in $(seq 1 30); do
+        if curl -sf http://localhost:11434/api/tags >/dev/null 2>&1; then
+            break
+        fi
+        if ! kill -0 "$OLLAMA_PID" 2>/dev/null; then
             echo "❌ Ollama failed to start. Check ollama.log"
+            rm -f "$PID_FILE"
             exit 1
         fi
+        sleep 1
     done
-
-    echo "✅ Ollama is running!"
+    echo "✅ Ollama is running."
 else
     echo "✅ Ollama is already running."
 fi
 
-# Pull Mistral model if not already available
-if ! ollama list | grep -q "mistral"; then
-    echo "⬇️ Downloading Mistral model..."
-    ollama pull mistral
+# Pull configured model if missing
+if ! ollama list | awk 'NR>1 {print $1}' | grep -Eq "^${MODEL}(:|$)"; then
+    echo "⬇️ Pulling Ollama model '${MODEL}'..."
+    ollama pull "$MODEL"
 fi
 
-# Start docker-compose in the background
-docker-compose up --build &
+echo "🐳 Starting RAG Chat Assistant container..."
+"${COMPOSE_CMD[@]}" up -d --build
 
-# Get PID so we can track if it crashes
-DC_PID=$!
-
-# Wait until FastAPI is reachable
-echo "⏳ Waiting for http://localhost:8000 to be available..."
-until curl -s http://localhost:8000 > /dev/null; do
-  sleep 1
-  # Exit early if docker-compose crashed
-  if ! ps -p $DC_PID > /dev/null; then
-    echo "❌ Docker failed to start. Check logs above."
-    exit 1
-  fi
+echo "⏳ Waiting for http://localhost:8000/health to become ready..."
+for _ in $(seq 1 120); do
+    if curl -sf http://localhost:8000/health >/dev/null 2>&1; then
+        echo "✅ RAG Chat Assistant is live at http://localhost:8000 (API docs: http://localhost:8000/docs)"
+        if command -v open >/dev/null 2>&1; then
+            open http://localhost:8000
+        elif command -v xdg-open >/dev/null 2>&1; then
+            xdg-open http://localhost:8000
+        fi
+        exit 0
+    fi
+    sleep 1
 done
 
-# When FastAPI is ready, open the browser
-echo "✅ FastAPI is running. Launching browser..."
-
-if command -v open > /dev/null; then
-  open http://localhost:8000         # macOS
-elif command -v xdg-open > /dev/null; then
-  xdg-open http://localhost:8000     # Linux
-elif command -v start > /dev/null; then
-  start http://localhost:8000        # Windows Git Bash
-else
-  echo "ℹ️ Please open your browser to http://localhost:8000"
-fi
+echo "❌ Timed out waiting for the app. Inspect logs with: ${COMPOSE_CMD[*]} logs"
+exit 1

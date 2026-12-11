@@ -1,16 +1,24 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+if docker compose version >/dev/null 2>&1; then
+    COMPOSE_CMD=(docker compose)
+elif command -v docker-compose >/dev/null 2>&1; then
+    COMPOSE_CMD=(docker-compose)
+else
+    echo "❌ Docker Compose is not installed."
+    exit 1
+fi
+
+REBUILD=false
+for arg in "$@"; do
+    if [[ "$arg" == "--rebuild" ]]; then
+        REBUILD=true
+    fi
+done
 
 echo "🧹 Cleaning up rag-chat-assistant..."
 
-# Parse optional flags
-REBUILD=false
-for arg in "$@"; do
-  if [[ "$arg" == "--rebuild" ]]; then
-    REBUILD=true
-  fi
-done
-
-# Delete Chroma vector database
 CHROMA_DB_PATH="app/databases/chroma_db"
 if [ -d "$CHROMA_DB_PATH" ]; then
     echo "🗑 Removing vector store at $CHROMA_DB_PATH"
@@ -19,20 +27,14 @@ else
     echo "✅ No Chroma DB found, skipping."
 fi
 
-# Delete Ollama model logs
-if [ -f "ollama.log" ]; then
-    echo "🗑 Removing Ollama log"
-    rm -f ollama.log
-fi
+rm -f ollama.log .ollama.pid
 
-# Stop and clean up Docker
 echo "🛑 Stopping and cleaning Docker environment..."
-docker-compose down -v --remove-orphans
+"${COMPOSE_CMD[@]}" down -v --remove-orphans
 
-# Optional: force rebuild of Docker image
 if [ "$REBUILD" = true ]; then
     echo "♻️ Rebuilding Docker images without cache..."
-    docker-compose build --no-cache
+    "${COMPOSE_CMD[@]}" build --no-cache
 else
     echo "ℹ️ Skipping Docker rebuild. Use --rebuild to force it."
 fi
